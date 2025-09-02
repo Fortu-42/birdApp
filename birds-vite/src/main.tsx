@@ -4,11 +4,14 @@ import './index.css';
 import App from './App.tsx';
 
 import ApiProvider from './providers/ApiProvider.tsx';
+import ErrorBoundary from './components/ErrorBoundary.tsx';
 
 createRoot(document.getElementById('root')!).render(
 	<StrictMode>
-		<ApiProvider>
-			<App />
-		</ApiProvider>
+		<ErrorBoundary>
+			<ApiProvider>
+				<App />
+			</ApiProvider>
+		</ErrorBoundary>
 	</StrictMode>
 );

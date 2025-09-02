@@ -1,25 +1,24 @@
-import { gql } from '@apollo/client';
-import { useEffect } from 'react';
-
-import { client } from './lib/apollo';
+import { BrowserRouter as Router, Routes, Route, useParams } from 'react-router-dom';
+import Layout from './components/Layout';
+import HomePage from './pages/HomePage';
+import BirdDetail from './components/BirdDetail';
 
 const App = () => {
-	useEffect(() => {
-		client
-			.query({
-				query: gql`
-					query Birds {
-						birds {
-							id
-							english_name
-						}
-					}
-				`,
-			})
-			.then((result) => console.log(result.data));
-	}, []);
+	return (
+		<Router>
+			<Routes>
+				<Route path="/" element={<Layout />}>
+					<Route index element={<HomePage />} />
+					<Route path="bird/:id" element={<BirdDetailWrapper />} />
+				</Route>
+			</Routes>
+		</Router>
+	);
+};
 
-	return <div />;
+const BirdDetailWrapper = () => {
+	const { id } = useParams<{ id: string }>();
+	return <BirdDetail birdId={id || ''} />;
 };
 
 export default App;
