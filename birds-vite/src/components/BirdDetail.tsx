@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_BIRD, ADD_NOTE } from '../lib/queries';
-import type { Bird, Note } from '../types';
+import type { Bird } from '../types';
 import NoteModal from './NoteModal';
+import { watermarkImage } from '../lib/watermark';
 
 interface BirdDetailProps {
   birdId: string;
@@ -10,6 +11,8 @@ interface BirdDetailProps {
 
 const BirdDetail = ({ birdId }: BirdDetailProps) => {
   const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
+  const [watermarkedImageUrl, setWatermarkedImageUrl] = useState<string | null>(null);
+  const [isWatermarking, setIsWatermarking] = useState(false);
 
   const { data: birdData, loading: birdLoading, error: birdError } = useQuery<{ bird: Bird }>(
     GET_BIRD,
@@ -22,6 +25,24 @@ const BirdDetail = ({ birdId }: BirdDetailProps) => {
       window.location.reload();
     },
   });
+
+  // Watermark the image when bird data is loaded
+  useEffect(() => {
+    if (birdData?.bird?.image_url) {
+      setIsWatermarking(true);
+      watermarkImage(birdData.bird.image_url)
+        .then((watermarkedUrl) => {
+          setWatermarkedImageUrl(watermarkedUrl);
+        })
+        .catch((error) => {
+          console.error('Failed to watermark image:', error);
+          setWatermarkedImageUrl(birdData.bird.image_url);
+        })
+        .finally(() => {
+          setIsWatermarking(false);
+        });
+    }
+  }, [birdData?.bird?.image_url]);
 
   const handleCreateNote = async (comment: string) => {
     try {
@@ -84,11 +105,22 @@ const BirdDetail = ({ birdId }: BirdDetailProps) => {
       {/* Bird Image */}
       <div className="mb-8">
         {bird.image_url ? (
-          <img
-            src={bird.image_url}
-            alt={bird.english_name}
-            className="w-full h-64 object-cover rounded-lg"
-          />
+          <div className="relative">
+            {isWatermarking ? (
+              <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center">
+                <div className="text-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                  <p className="text-sm text-gray-600">Watermarking image...</p>
+                </div>
+              </div>
+            ) : (
+              <img
+                src={watermarkedImageUrl || bird.image_url}
+                alt={bird.english_name}
+                className="w-full h-64 object-cover rounded-lg"
+              />
+            )}
+          </div>
         ) : (
           <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center">
             <svg

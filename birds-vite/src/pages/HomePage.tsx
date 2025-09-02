@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { GET_BIRDS } from '../lib/queries';
 import type { BirdsResponse } from '../types';
@@ -43,6 +43,17 @@ const HomePage = () => {
 
   const birds = data?.birds || [];
 
+  // Filter birds based on search term
+  const filteredBirds = birds.filter(bird => {
+    if (!searchTerm.trim()) return true;
+    
+    const searchLower = searchTerm.toLowerCase();
+    return (
+      bird.english_name.toLowerCase().includes(searchLower) ||
+      bird.latin_name.toLowerCase().includes(searchLower)
+    );
+  });
+
   return (
     <div className="p-8">
       <h1 className="text-3xl font-bold text-gray-900 mb-6">Birds</h1>
@@ -53,9 +64,9 @@ const HomePage = () => {
         placeholder="Search for birds"
       />
 
-      {birds.length > 0 ? (
+      {filteredBirds.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {birds.map((bird) => (
+          {filteredBirds.map((bird) => (
             <BirdCard key={bird.id} bird={bird} />
           ))}
         </div>
