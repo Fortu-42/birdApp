@@ -3,6 +3,7 @@ import { useQuery, useMutation } from '@apollo/client';
 import { GET_BIRD, ADD_NOTE } from '../lib/queries';
 import type { Bird } from '../types';
 import NoteModal from './NoteModal';
+import ImageZoom from './ImageZoom';
 import { watermarkImage } from '../lib/watermark';
 
 interface BirdDetailProps {
@@ -114,11 +115,17 @@ const BirdDetail = ({ birdId }: BirdDetailProps) => {
                 </div>
               </div>
             ) : (
-              <img
+              <ImageZoom
                 src={watermarkedImageUrl || bird.image_url}
                 alt={bird.english_name}
-                className="w-full h-64 object-cover rounded-lg"
-              />
+                className="w-full h-64 rounded-lg overflow-hidden"
+              >
+                <img
+                  src={watermarkedImageUrl || bird.image_url}
+                  alt={bird.english_name}
+                  className="w-full h-64 object-cover rounded-lg hover:opacity-90 transition-opacity"
+                />
+              </ImageZoom>
             )}
           </div>
         ) : (

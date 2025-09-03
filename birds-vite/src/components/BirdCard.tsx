@@ -1,6 +1,6 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import type { Bird } from '../types';
+import ImageZoom from './ImageZoom';
 
 interface BirdCardProps {
   bird: Bird;
@@ -8,17 +8,20 @@ interface BirdCardProps {
 
 const BirdCard = ({ bird }: BirdCardProps) => {
   return (
-    <Link
-      to={`/bird/${bird.id}`}
-      className="block bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200"
-    >
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200">
       <div className="aspect-square overflow-hidden rounded-t-lg">
         {bird.image_url ? (
-          <img
+          <ImageZoom
             src={bird.image_url}
             alt={bird.english_name}
-            className="w-full h-full object-cover"
-          />
+            className="w-full h-full"
+          >
+            <img
+              src={bird.image_url}
+              alt={bird.english_name}
+              className="w-full h-full object-cover hover:opacity-90 transition-opacity"
+            />
+          </ImageZoom>
         ) : (
           <div className="w-full h-full bg-gray-200 flex items-center justify-center">
             <svg
@@ -37,15 +40,15 @@ const BirdCard = ({ bird }: BirdCardProps) => {
           </div>
         )}
       </div>
-      <div className="p-4">
+      <Link to={`/bird/${bird.id}`} className="block p-4 hover:bg-gray-50 transition-colors">
         <h3 className="font-semibold text-gray-900 text-lg mb-1">
           {bird.english_name}
         </h3>
         <p className="text-blue-600 text-sm">
           {bird.latin_name}
         </p>
-      </div>
-    </Link>
+      </Link>
+    </div>
   );
 };
 
